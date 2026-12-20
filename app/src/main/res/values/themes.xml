@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Leafspan" parent="android:Theme.Material.Light.NoActionBar">
+        <!-- White start colour so the first frame blends into Leafspan's own splash -->
+        <item name="android:windowBackground">@color/splash_start</item>
+    </style>
+</resources>
