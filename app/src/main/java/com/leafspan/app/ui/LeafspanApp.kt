@@ -24,27 +24,43 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.leafspan.app.data.DiseaseLibrary
+import com.leafspan.app.data.GuardedLeafClassifier
 import com.leafspan.app.data.LeafClassifier
+import com.leafspan.app.data.ResultKind
+import com.leafspan.app.data.ScanRepository
 import com.leafspan.app.data.SampleClassifier
 import com.leafspan.app.data.ScanResult
+import com.leafspan.app.data.TfliteLeafClassifier
 import com.leafspan.app.data.prepareForModel
+import com.leafspan.app.data.db.ScanEntity
 import com.leafspan.app.ui.screens.CropScreen
+import com.leafspan.app.ui.screens.DiseaseDetailScreen
+import com.leafspan.app.ui.screens.HistoryScreen
+import com.leafspan.app.ui.screens.LibraryScreen
+import com.leafspan.app.ui.screens.SettingsScreen
 import com.leafspan.app.ui.screens.GuideScreen
 import com.leafspan.app.ui.screens.HomeScreen
 import com.leafspan.app.ui.screens.PlaceholderScreen
 import com.leafspan.app.ui.screens.ResultScreen
 import com.leafspan.app.ui.screens.SplashScreen
 import com.leafspan.app.ui.theme.LeafGreen
+import kotlinx.coroutines.launch
 
 private data class Tab(val route: String, val label: String, val icon: ImageVector)
 
@@ -61,11 +77,42 @@ fun LeafspanApp() {
     val route = nav.currentBackStackEntryAsState().value?.destination?.route
     val showBar = tabs.any { it.route == route }
 
-    // Swap SampleClassifier for the real model later. Nothing else needs to change.
-    val classifier: LeafClassifier = remember { SampleClassifier() }
+    // Uses assets/plant.tflite + assets/labels.txt. If the model cannot load,
+    // the app falls back to the sample result instead of crashing.
+    val appContext = LocalContext.current.applicationContext
+    val classifier: LeafClassifier = remember {
+        try {
+            GuardedLeafClassifier(TfliteLeafClassifier(appContext))
+        } catch (e: Exception) {
+            android.util.Log.e("Leafspan", "Could not load the model", e)
+            GuardedLeafClassifier(SampleClassifier())
+        }
+    }
+    // Phone-side storage: Room database for scan history, JSON file for the disease library
+    val repo = remember { ScanRepository(appContext) }
+    val library = remember {
+        try {
+            DiseaseLibrary.load(appContext)
+        } catch (e: Exception) {
+            android.util.Log.e("Leafspan", "Could not load the disease library", e)
+            DiseaseLibrary.empty()
+        }
+    }
+    val scans by repo.observeAll().collectAsState(initial = emptyList())
+    val scope = rememberCoroutineScope()
+
     var pendingPhoto by remember { mutableStateOf<Bitmap?>(null) }
     var lastPhoto by remember { mutableStateOf<Bitmap?>(null) }
     var lastResult by remember { mutableStateOf<ScanResult?>(null) }
+
+    // Opens a saved scan on the result screen
+    val openScan: (ScanEntity) -> Unit = { scan ->
+        scope.launch {
+            lastPhoto = repo.loadPhoto(scan.photoPath)
+            lastResult = scan.toResult()
+            nav.navigate("result")
+        }
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -126,6 +173,8 @@ fun LeafspanApp() {
                     onOpenLibrary = { nav.navigate("library") },
                     onOpenAlerts = { nav.navigate("alerts") },
                     onOpenCare = { nav.navigate("care") },
+                    latest = scans.firstOrNull(),
+                    onOpenLatest = { scans.firstOrNull()?.let(openScan) },
                 )
             }
             composable("crop") {
@@ -135,7 +184,14 @@ fun LeafspanApp() {
                         onCancel = { nav.popBackStack() },
                         onCropped = { cropped ->
                             lastPhoto = cropped
-                            lastResult = classifier.classify(prepareForModel(cropped))
+                            val raw = classifier.classify(prepareForModel(cropped))
+                            // Use the library's severity for known diseases
+                            val result = library.find(raw)?.let { raw.copy(severity = it.severity) } ?: raw
+                            lastResult = result
+                            // Unrecognized photos are not worth keeping in the history
+                            if (result.kind != ResultKind.Unrecognized) {
+                                scope.launch { repo.save(cropped, result) }
+                            }
                             // Back from the result goes to Home, not to the crop screen
                             nav.navigate("result") { popUpTo("crop") { inclusive = true } }
                         },
@@ -152,20 +208,46 @@ fun LeafspanApp() {
                 ResultScreen(
                     photo = lastPhoto,
                     result = lastResult,
+                    info = lastResult?.let { library.find(it) },
                     onBack = { nav.popBackStack() },
                 )
             }
             composable("history") {
-                PlaceholderScreen("Scan History", "Your saved scans will appear here.")
+                HistoryScreen(
+                    title = "Scan History",
+                    emptyMessage = "No scans yet. Your saved scans will appear here.",
+                    scans = scans,
+                    onOpen = openScan,
+                    onDelete = { scope.launch { repo.delete(it) } },
+                )
             }
             composable("library") {
-                PlaceholderScreen("Disease Library", "Disease details and treatments will appear here.")
+                LibraryScreen(library, onOpen = { nav.navigate("disease/${it.id}") })
+            }
+            composable(
+                "disease/{id}",
+                arguments = listOf(navArgument("id") { type = NavType.StringType }),
+            ) { entry ->
+                DiseaseDetailScreen(
+                    info = entry.arguments?.getString("id")?.let { library.byId(it) },
+                    onBack = { nav.popBackStack() },
+                )
             }
             composable("settings") {
-                PlaceholderScreen("Settings", "App settings will appear here.")
+                SettingsScreen(
+                    scanCount = scans.size,
+                    onClearHistory = { scope.launch { repo.clear() } },
+                )
             }
             composable("alerts") {
-                PlaceholderScreen("Warning Alerts", "Early warnings will appear here.", onBack = { nav.popBackStack() })
+                HistoryScreen(
+                    title = "Warning Alerts",
+                    emptyMessage = "No early warnings. Scans that find a disease will be listed here.",
+                    scans = scans.filter { it.toResult().kind == ResultKind.EarlyWarning },
+                    onOpen = openScan,
+                    onDelete = { scope.launch { repo.delete(it) } },
+                    onBack = { nav.popBackStack() },
+                )
             }
             composable("care") {
                 PlaceholderScreen("Care Guides", "Plant care tips will appear here.", onBack = { nav.popBackStack() })

@@ -75,7 +75,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
-import com.leafspan.app.data.SampleRecentScan
+import com.leafspan.app.data.db.ScanEntity
 import com.leafspan.app.data.loadUprightBitmap
 import com.leafspan.app.data.newPhotoUri
 import com.leafspan.app.ui.components.FadeSlideIn
@@ -95,6 +95,8 @@ fun HomeScreen(
     onOpenLibrary: () -> Unit,
     onOpenAlerts: () -> Unit,
     onOpenCare: () -> Unit,
+    latest: ScanEntity?,
+    onOpenLatest: () -> Unit,
 ) {
     val context = LocalContext.current
 
@@ -256,7 +258,7 @@ fun HomeScreen(
         }
         Spacer(Modifier.height(16.dp))
 
-        FadeSlideIn(8, Modifier.fillMaxWidth()) { RecentScanCard() }
+        FadeSlideIn(8, Modifier.fillMaxWidth()) { RecentScanCard(latest, onOpenLatest) }
         Spacer(Modifier.height(16.dp))
     }
 }
@@ -356,9 +358,10 @@ private fun QuickTile(
 }
 
 @Composable
-private fun RecentScanCard() {
-    val scan = SampleRecentScan
+private fun RecentScanCard(scan: ScanEntity?, onOpen: () -> Unit) {
     Card(
+        onClick = onOpen,
+        enabled = scan != null,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -366,10 +369,16 @@ private fun RecentScanCard() {
     ) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Recent Scan: ${scan.plant}", fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                Spacer(Modifier.height(6.dp))
-                Text("• ${scan.label} Detected (${scan.confidencePercent}%)", fontSize = 12.sp, color = InkSoft)
-                Text("• Warning: ${scan.severity}", fontSize = 12.sp, color = InkSoft)
+                if (scan == null) {
+                    Text("No scans yet", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Spacer(Modifier.height(6.dp))
+                    Text("Scan a leaf and your latest result shows up here.", fontSize = 12.sp, color = InkSoft)
+                } else {
+                    Text("Recent Scan: ${scan.plant}", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Spacer(Modifier.height(6.dp))
+                    Text("• ${scan.label} (${scan.confidencePercent}%)", fontSize = 12.sp, color = InkSoft)
+                    Text("• Severity: ${scan.severity}", fontSize = 12.sp, color = InkSoft)
+                }
             }
             IconTile(Icons.Filled.Eco, size = 64.dp)
         }

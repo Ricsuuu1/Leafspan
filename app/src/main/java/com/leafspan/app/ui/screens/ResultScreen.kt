@@ -52,6 +52,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.leafspan.app.data.DiseaseInfo
 import com.leafspan.app.data.ResultKind
 import com.leafspan.app.data.ScanResult
 import com.leafspan.app.ui.components.FadeSlideIn
@@ -82,8 +83,8 @@ private fun bannerFor(result: ScanResult): Banner = when (result.kind) {
     )
     ResultKind.Unrecognized -> Banner(
         InkSoft, Icons.Filled.ErrorOutline,
-        "Unrecognized",
-        "We could not recognize a leaf here. Retake the photo with a single leaf on a plain background.",
+        "No leaf detected",
+        "We could not find a leaf to check. Retake the photo with a single leaf filling the square, in good light.",
     )
     ResultKind.Healthy -> Banner(
         LeafGreen, Icons.Filled.CheckCircle,
@@ -93,7 +94,7 @@ private fun bannerFor(result: ScanResult): Banner = when (result.kind) {
 }
 
 @Composable
-fun ResultScreen(photo: Bitmap?, result: ScanResult?, onBack: () -> Unit) {
+fun ResultScreen(photo: Bitmap?, result: ScanResult?, info: DiseaseInfo? = null, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) {
@@ -177,6 +178,9 @@ fun ResultScreen(photo: Bitmap?, result: ScanResult?, onBack: () -> Unit) {
                 FadeSlideIn(5, Modifier.fillMaxWidth()) { DetailRow("Condition", result.label) }
                 FadeSlideIn(6, Modifier.fillMaxWidth()) { DetailRow("Confidence", "$confidenceShown%") }
                 FadeSlideIn(7, Modifier.fillMaxWidth()) { DetailRow("Severity", result.severity) }
+                if (info != null) {
+                    FadeSlideIn(8, Modifier.fillMaxWidth()) { DiseaseDetails(info, showSymptoms = false) }
+                }
             }
         }
 
