@@ -23,41 +23,40 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
-import androidx.navigation.navArgument
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.leafspan.app.data.DiseaseLibrary
 import com.leafspan.app.data.GuardedLeafClassifier
 import com.leafspan.app.data.LeafClassifier
 import com.leafspan.app.data.ResultKind
 import com.leafspan.app.data.ScanRepository
-import com.leafspan.app.data.SampleClassifier
 import com.leafspan.app.data.ScanResult
 import com.leafspan.app.data.TfliteLeafClassifier
-import com.leafspan.app.data.prepareForModel
 import com.leafspan.app.data.db.ScanEntity
+import com.leafspan.app.data.prepareForModel
 import com.leafspan.app.ui.screens.CropScreen
 import com.leafspan.app.ui.screens.DiseaseDetailScreen
-import com.leafspan.app.ui.screens.HistoryScreen
-import com.leafspan.app.ui.screens.LibraryScreen
-import com.leafspan.app.ui.screens.SettingsScreen
 import com.leafspan.app.ui.screens.GuideScreen
+import com.leafspan.app.ui.screens.HistoryScreen
 import com.leafspan.app.ui.screens.HomeScreen
+import com.leafspan.app.ui.screens.LibraryScreen
 import com.leafspan.app.ui.screens.PlaceholderScreen
 import com.leafspan.app.ui.screens.ResultScreen
+import com.leafspan.app.ui.screens.SettingsScreen
 import com.leafspan.app.ui.screens.SplashScreen
 import com.leafspan.app.ui.theme.LeafGreen
 import kotlinx.coroutines.launch
@@ -77,19 +76,8 @@ fun LeafspanApp() {
     val route = nav.currentBackStackEntryAsState().value?.destination?.route
     val showBar = tabs.any { it.route == route }
 
-    // Uses assets/plant.tflite + assets/labels.txt. If the model cannot load,
-    // the app falls back to the sample result instead of crashing.
     val appContext = LocalContext.current.applicationContext
-    val classifier: LeafClassifier = remember {
-        try {
-            GuardedLeafClassifier(TfliteLeafClassifier(appContext))
-        } catch (e: Exception) {
-            android.util.Log.e("Leafspan", "Could not load the model", e)
-            GuardedLeafClassifier(SampleClassifier())
-        }
-    }
-    // Phone-side storage: Room database for scan history, JSON file for the disease library
-    val repo = remember { ScanRepository(appContext) }
+
     val library = remember {
         try {
             DiseaseLibrary.load(appContext)
@@ -98,6 +86,19 @@ fun LeafspanApp() {
             DiseaseLibrary.empty()
         }
     }
+
+    var classifierError by remember { mutableStateOf<String?>(null) }
+    val classifier: LeafClassifier? = remember {
+        try {
+            GuardedLeafClassifier(TfliteLeafClassifier(appContext, library))
+        } catch (e: Exception) {
+            android.util.Log.e("Leafspan", "Could not load the classifier model", e)
+            classifierError = e.localizedMessage ?: "Could not load plant disease model"
+            null
+        }
+    }
+
+    val repo = remember { ScanRepository(appContext) }
     val scans by repo.observeAll().collectAsState(initial = emptyList())
     val scope = rememberCoroutineScope()
 
@@ -105,7 +106,6 @@ fun LeafspanApp() {
     var lastPhoto by remember { mutableStateOf<Bitmap?>(null) }
     var lastResult by remember { mutableStateOf<ScanResult?>(null) }
 
-    // Opens a saved scan on the result screen
     val openScan: (ScanEntity) -> Unit = { scan ->
         scope.launch {
             lastPhoto = repo.loadPhoto(scan.photoPath)
@@ -117,7 +117,6 @@ fun LeafspanApp() {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
-            // The bottom bar slides up after the splash and hides on full-screen pages
             AnimatedVisibility(
                 visible = showBar,
                 enter = slideInVertically(tween(400)) { it } + fadeIn(tween(400)),
@@ -151,7 +150,6 @@ fun LeafspanApp() {
             navController = nav,
             startDestination = "splash",
             modifier = Modifier.padding(padding),
-            // Page transitions: fade plus a small slide
             enterTransition = { fadeIn(tween(350)) + slideInHorizontally(tween(350)) { it / 8 } },
             exitTransition = { fadeOut(tween(250)) },
             popEnterTransition = { fadeIn(tween(350)) },
@@ -175,6 +173,7 @@ fun LeafspanApp() {
                     onOpenCare = { nav.navigate("care") },
                     latest = scans.firstOrNull(),
                     onOpenLatest = { scans.firstOrNull()?.let(openScan) },
+                    classifierError = classifierError,
                 )
             }
             composable("crop") {
@@ -184,16 +183,15 @@ fun LeafspanApp() {
                         onCancel = { nav.popBackStack() },
                         onCropped = { cropped ->
                             lastPhoto = cropped
-                            val raw = classifier.classify(prepareForModel(cropped))
-                            // Use the library's severity for known diseases
-                            val result = library.find(raw)?.let { raw.copy(severity = it.severity) } ?: raw
-                            lastResult = result
-                            // Unrecognized photos are not worth keeping in the history
-                            if (result.kind != ResultKind.Unrecognized) {
-                                scope.launch { repo.save(cropped, result) }
+                            val raw = classifier?.classify(prepareForModel(cropped))
+                            if (raw != null) {
+                                val result = library.find(raw.labelId)?.let { raw.copy(severity = it.severity) } ?: raw
+                                lastResult = result
+                                if (result.kind != ResultKind.NotALeaf && result.kind != ResultKind.LowConfidence) {
+                                    scope.launch { repo.save(cropped, result) }
+                                }
+                                nav.navigate("result") { popUpTo("crop") { inclusive = true } }
                             }
-                            // Back from the result goes to Home, not to the crop screen
-                            nav.navigate("result") { popUpTo("crop") { inclusive = true } }
                         },
                     )
                 }
@@ -208,7 +206,7 @@ fun LeafspanApp() {
                 ResultScreen(
                     photo = lastPhoto,
                     result = lastResult,
-                    info = lastResult?.let { library.find(it) },
+                    info = lastResult?.let { library.find(it.labelId) },
                     onBack = { nav.popBackStack() },
                 )
             }

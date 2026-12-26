@@ -7,28 +7,45 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
 /**
- * Runs assets/plant.tflite on the phone. Needs assets/labels.txt (one class per line,
- * in the same order the model was trained).
+ * Runs assets/plant.tflite on the phone using assets/labels.txt.
  *
- * The model has its own rescaling layer, so pixels are fed as raw 0-255 values.
+ * Input: float32 tensor [1, 224, 224, 3], RGB values 0-255.
+ * Output: 37 softmax scores in the exact order of labels.txt.
  */
-class TfliteLeafClassifier(context: Context) : LeafClassifier {
+class TfliteLeafClassifier(
+    context: Context,
+    private val library: DiseaseLibrary? = null,
+) : LeafClassifier {
 
     private val labels: List<String> = try {
         context.assets.open(LABELS_FILE)
             .bufferedReader().readLines().map { it.trim() }.filter { it.isNotEmpty() }
     } catch (e: Exception) {
-        emptyList() // no labels.txt: results show as "Class 0", "Class 1", ...
+        throw IllegalStateException("Failed to read $LABELS_FILE from assets", e)
     }
 
     private val interpreter: Interpreter
 
     init {
-        val bytes = context.assets.open(MODEL_FILE).use { it.readBytes() }
+        check(labels.size == EXPECTED_LABEL_COUNT) {
+            "labels.txt must contain exactly $EXPECTED_LABEL_COUNT entries, but found ${labels.size}"
+        }
+
+        val bytes = try {
+            context.assets.open(MODEL_FILE).use { it.readBytes() }
+        } catch (e: Exception) {
+            throw IllegalStateException("Failed to read $MODEL_FILE from assets", e)
+        }
+
         val model = ByteBuffer.allocateDirect(bytes.size).order(ByteOrder.nativeOrder())
         model.put(bytes)
         model.rewind()
         interpreter = Interpreter(model)
+
+        val outputClasses = interpreter.getOutputTensor(0).shape()[1]
+        check(outputClasses == EXPECTED_LABEL_COUNT) {
+            "Model output class count ($outputClasses) does not match expected $EXPECTED_LABEL_COUNT"
+        }
     }
 
     override fun classify(input: Bitmap): ScanResult {
@@ -38,49 +55,27 @@ class TfliteLeafClassifier(context: Context) : LeafClassifier {
 
         val buffer = ByteBuffer.allocateDirect(size * size * 3 * 4).order(ByteOrder.nativeOrder())
         for (p in pixels) {
-            buffer.putFloat(((p shr 16) and 0xFF).toFloat()) // R
-            buffer.putFloat(((p shr 8) and 0xFF).toFloat())  // G
-            buffer.putFloat((p and 0xFF).toFloat())          // B
+            buffer.putFloat(((p shr 16) and 0xFF).toFloat()) // R (0-255)
+            buffer.putFloat(((p shr 8) and 0xFF).toFloat())  // G (0-255)
+            buffer.putFloat((p and 0xFF).toFloat())          // B (0-255)
         }
         buffer.rewind()
 
-        val classCount = interpreter.getOutputTensor(0).shape()[1]
-        val output = Array(1) { FloatArray(classCount) }
+        val output = Array(1) { FloatArray(EXPECTED_LABEL_COUNT) }
         interpreter.run(buffer, output)
 
         val scores = output[0]
         val best = scores.indices.maxByOrNull { scores[it] } ?: 0
         val percent = (scores[best] * 100f).toInt().coerceIn(0, 100)
-        val raw = labels.getOrNull(best) ?: "Class $best"
-        return toResult(raw, percent)
-    }
+        val rawLabelId = labels[best]
 
-    /** Turns a label such as "Guava___anthracnose" into what the result screen shows. */
-    private fun toResult(raw: String, percent: Int): ScanResult {
-        val lower = raw.lowercase()
-        if ("not_supported" in lower || "not supported" in lower || "unsupported" in lower || "background" in lower) {
-            // Shown as "not recognized" by ResultScreen because confidence is 0
-            return ScanResult(plant = "Unknown plant", label = "Not supported", confidencePercent = 0, severity = "None")
-        }
-        val parts = raw.split("___", limit = 2)
-        val plant = if (parts.size == 2) pretty(parts[0]) else "Plant"
-        val condition = pretty(if (parts.size == 2) parts[1] else raw)
-        val healthy = "healthy" in lower
-        return ScanResult(
-            plant = plant,
-            label = condition,
-            confidencePercent = percent,
-            severity = if (healthy) "None" else "Needs attention",
-            isHealthy = healthy,
-        )
+        val entry = library?.find(rawLabelId)
+        return createResultFromLabel(rawLabelId, percent, entry)
     }
-
-    private fun pretty(text: String): String =
-        text.replace('_', ' ').trim().split(' ').filter { it.isNotEmpty() }
-            .joinToString(" ") { it.replaceFirstChar { c -> c.uppercase() } }
 
     companion object {
         const val MODEL_FILE = "plant.tflite"
         const val LABELS_FILE = "labels.txt"
+        const val EXPECTED_LABEL_COUNT = 37
     }
 }

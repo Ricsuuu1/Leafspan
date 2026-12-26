@@ -99,13 +99,15 @@ private fun ScanRow(scan: ScanEntity, onOpen: () -> Unit, onDelete: () -> Unit) 
         ResultKind.EarlyWarning -> androidx.compose.ui.graphics.Color(0xFFC62828)
         ResultKind.Possible -> WarningAmber
         ResultKind.Healthy -> LeafGreen
-        ResultKind.Unrecognized -> InkSoft
+        ResultKind.LowConfidence -> InkSoft
+        ResultKind.NotALeaf -> InkSoft
     }
     val statusText = when (kind) {
         ResultKind.EarlyWarning -> "Early warning"
         ResultKind.Possible -> "Possible"
         ResultKind.Healthy -> "Healthy"
-        ResultKind.Unrecognized -> "Not recognized"
+        ResultKind.LowConfidence -> "Not sure"
+        ResultKind.NotALeaf -> "No leaf detected"
     }
 
     Card(

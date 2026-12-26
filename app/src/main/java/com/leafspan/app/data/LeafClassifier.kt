@@ -3,20 +3,11 @@ package com.leafspan.app.data
 import android.graphics.Bitmap
 
 /**
- * The one place the AI model plugs in.
- *
- * The UI only calls [classify]. When the teammate's .tflite model is ready, write a
- * TfliteLeafClassifier that implements this interface and swap it in LeafspanApp.kt.
- * No screen needs to change.
+ * The interface for on-device plant disease classification.
  */
 interface LeafClassifier {
     /** [input] is already cropped to a square and resized to 224x224. */
     fun classify(input: Bitmap): ScanResult
-}
-
-/** Returns a fixed sample result so the screens can be built and tested without a model. */
-class SampleClassifier : LeafClassifier {
-    override fun classify(input: Bitmap): ScanResult = SampleRecentScan
 }
 
 const val MODEL_INPUT_SIZE = 224

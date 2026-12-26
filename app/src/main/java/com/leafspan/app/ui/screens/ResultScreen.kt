@@ -71,26 +71,38 @@ private data class Banner(
 )
 
 private fun bannerFor(result: ScanResult): Banner = when (result.kind) {
-    ResultKind.EarlyWarning -> Banner(
-        AlertRed, Icons.Filled.Warning,
-        "Early Warning: ${result.label}",
-        "This disease can spread quickly. Isolate the plant from healthy ones and start treatment.",
-    )
-    ResultKind.Possible -> Banner(
-        WarningAmber, Icons.Filled.ErrorOutline,
-        "Possible ${result.label}",
-        "The result is not certain. Retake the photo in clear light and keep monitoring the plant.",
-    )
-    ResultKind.Unrecognized -> Banner(
+    ResultKind.NotALeaf -> Banner(
         InkSoft, Icons.Filled.ErrorOutline,
         "No leaf detected",
         "We could not find a leaf to check. Retake the photo with a single leaf filling the square, in good light.",
     )
+    ResultKind.LowConfidence -> Banner(
+        InkSoft, Icons.Filled.ErrorOutline,
+        "Not sure, retake the photo",
+        "The model could not identify the plant or condition with high confidence (${result.confidencePercent}%). Please retake the photo in clear light.",
+    )
     ResultKind.Healthy -> Banner(
         LeafGreen, Icons.Filled.CheckCircle,
         "Looks healthy",
-        "No disease detected. Keep checking your plants regularly.",
+        "No disease detected on this ${result.plant} leaf (${result.confidencePercent}% confidence). Keep checking your plants regularly.",
     )
+    ResultKind.Possible -> Banner(
+        WarningAmber, Icons.Filled.ErrorOutline,
+        "Possible ${result.label}",
+        "The result is not certain (${result.confidencePercent}% confidence). Retake the photo in clear light and keep monitoring the plant.",
+    )
+    ResultKind.EarlyWarning -> {
+        val bodyText = when (result.severity) {
+            "High" -> "High severity: This disease can spread quickly. Isolate the plant from healthy ones and start treatment."
+            "Moderate" -> "Moderate severity: Monitor the plant closely and follow care recommendations to prevent spread."
+            else -> "Low severity: Mild condition. Follow general care advice to keep the plant healthy."
+        }
+        Banner(
+            AlertRed, Icons.Filled.Warning,
+            "Early Warning: ${result.label}",
+            bodyText,
+        )
+    }
 }
 
 @Composable
@@ -110,7 +122,6 @@ fun ResultScreen(photo: Bitmap?, result: ScanResult?, info: DiseaseInfo? = null,
 
         val banner = bannerFor(result)
 
-        // The banner icon pulses for warnings so it draws the eye
         val iconPulse by rememberInfiniteTransition(label = "bannerPulse").animateFloat(
             initialValue = 1f,
             targetValue = if (result.kind == ResultKind.EarlyWarning) 1.18f else 1f,
@@ -118,7 +129,6 @@ fun ResultScreen(photo: Bitmap?, result: ScanResult?, info: DiseaseInfo? = null,
             label = "bannerPulseScale",
         )
 
-        // Confidence counts up from 0 to the final value
         var confidenceTarget by remember { mutableIntStateOf(0) }
         LaunchedEffect(result) { confidenceTarget = result.confidencePercent }
         val confidenceShown by animateIntAsState(confidenceTarget, tween(1000), label = "confidenceCount")
@@ -144,7 +154,6 @@ fun ResultScreen(photo: Bitmap?, result: ScanResult?, info: DiseaseInfo? = null,
                 }
             }
 
-            // High-visibility warning banner
             FadeSlideIn(2, Modifier.fillMaxWidth()) {
                 Row(
                     Modifier
@@ -173,7 +182,7 @@ fun ResultScreen(photo: Bitmap?, result: ScanResult?, info: DiseaseInfo? = null,
                 }
             }
 
-            if (result.kind != ResultKind.Unrecognized) {
+            if (result.kind != ResultKind.NotALeaf && result.kind != ResultKind.LowConfidence) {
                 FadeSlideIn(4, Modifier.fillMaxWidth()) { DetailRow("Plant", result.plant) }
                 FadeSlideIn(5, Modifier.fillMaxWidth()) { DetailRow("Condition", result.label) }
                 FadeSlideIn(6, Modifier.fillMaxWidth()) { DetailRow("Confidence", "$confidenceShown%") }

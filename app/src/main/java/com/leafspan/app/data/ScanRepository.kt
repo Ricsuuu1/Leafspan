@@ -28,6 +28,7 @@ class ScanRepository(context: Context) {
         file.outputStream().use { small.compress(Bitmap.CompressFormat.JPEG, 88, it) }
         dao.insert(
             ScanEntity(
+                labelId = result.labelId,
                 timestamp = System.currentTimeMillis(),
                 plant = result.plant,
                 label = result.label,

@@ -38,6 +38,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Eco
+import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Notifications
@@ -97,12 +98,10 @@ fun HomeScreen(
     onOpenCare: () -> Unit,
     latest: ScanEntity?,
     onOpenLatest: () -> Unit,
+    classifierError: String? = null,
 ) {
     val context = LocalContext.current
 
-    // The phone's own camera app. It saves a full-size photo into the Uri we give it,
-    // and needs no camera permission from Leafspan.
-    // rememberSaveable keeps the Uri if Android closes the app while the camera is open.
     var pendingUri by rememberSaveable { mutableStateOf<Uri?>(null) }
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { saved ->
         val uri = pendingUri
@@ -119,16 +118,19 @@ fun HomeScreen(
         }
     }
 
-    // Ask for camera permission first, then open the phone's camera app
     var showRationale by remember { mutableStateOf(false) }
     var showDenied by remember { mutableStateOf(false) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) launchCamera() else showDenied = true
     }
     val onScan: () -> Unit = {
-        val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
-            PackageManager.PERMISSION_GRANTED
-        if (granted) launchCamera() else showRationale = true
+        if (classifierError != null) {
+            Toast.makeText(context, "Scanning disabled: Model failed to load", Toast.LENGTH_SHORT).show()
+        } else {
+            val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
+                PackageManager.PERMISSION_GRANTED
+            if (granted) launchCamera() else showRationale = true
+        }
     }
 
     if (showRationale) {
@@ -163,14 +165,13 @@ fun HomeScreen(
     }
 
     val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) loadUprightBitmap(context, uri)?.let(onPhoto)
+        if (uri != null && classifierError == null) loadUprightBitmap(context, uri)?.let(onPhoto)
     }
 
-    // Gentle breathing pulse on the main scan button
     val pulse = rememberInfiniteTransition(label = "scanPulse")
     val pulseScale by pulse.animateFloat(
         initialValue = 1f,
-        targetValue = 1.03f,
+        targetValue = if (classifierError == null) 1.03f else 1f,
         animationSpec = infiniteRepeatable(tween(1200, easing = FastOutSlowInEasing), RepeatMode.Reverse),
         label = "scanPulseScale",
     )
@@ -197,12 +198,34 @@ fun HomeScreen(
             }
         }
 
+        if (classifierError != null) {
+            FadeSlideIn(1, Modifier.fillMaxWidth()) {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFEBEE)),
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+                ) {
+                    Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Filled.ErrorOutline, contentDescription = null, tint = Color(0xFFC62828))
+                        Spacer(Modifier.size(10.dp))
+                        Text(
+                            "Model Error: $classifierError\nScanning is disabled.",
+                            color = Color(0xFFC62828),
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                }
+            }
+        }
+
         FadeSlideIn(1, Modifier.fillMaxWidth()) { HeroCard(onClick = onOpenGuide) }
         Spacer(Modifier.height(16.dp))
 
         FadeSlideIn(2, Modifier.fillMaxWidth()) {
             Button(
                 onClick = onScan,
+                enabled = classifierError == null,
                 interactionSource = scanSource,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -226,7 +249,14 @@ fun HomeScreen(
 
         FadeSlideIn(3, Modifier.fillMaxWidth()) {
             OutlinedButton(
-                onClick = { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                onClick = {
+                    if (classifierError == null) {
+                        gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    } else {
+                        Toast.makeText(context, "Scanning disabled: Model failed to load", Toast.LENGTH_SHORT).show()
+                    }
+                },
+                enabled = classifierError == null,
                 interactionSource = gallerySource,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -235,7 +265,7 @@ fun HomeScreen(
                 shape = RoundedCornerShape(12.dp),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
             ) {
-                Icon(Icons.Outlined.Image, contentDescription = null, tint = LeafGreen)
+                Icon(Icons.Outlined.Image, contentDescription = null, tint = if (classifierError == null) LeafGreen else InkSoft)
                 Spacer(Modifier.size(8.dp))
                 Text("Upload from Gallery", color = MaterialTheme.colorScheme.onSurface)
             }
@@ -267,7 +297,6 @@ fun HomeScreen(
 private fun HeroCard(onClick: () -> Unit) {
     val source = remember { MutableInteractionSource() }
 
-    // The leaf sways gently, like in a breeze
     val sway by rememberInfiniteTransition(label = "sway").animateFloat(
         initialValue = -6f,
         targetValue = 6f,

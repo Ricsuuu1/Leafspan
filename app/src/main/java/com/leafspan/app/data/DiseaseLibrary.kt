@@ -22,27 +22,26 @@ class DiseaseLibrary(val items: List<DiseaseInfo>) {
 
     fun byId(id: String): DiseaseInfo? = items.firstOrNull { it.id == id }
 
-    /** Finds the library entry that matches a scan result, or null (healthy, unknown disease). */
-    fun find(result: ScanResult): DiseaseInfo? {
-        if (result.isHealthy) return null
-        val plant = norm(result.plant)
-        val label = norm(result.label)
-        if (label.isEmpty()) return null
-        return items.firstOrNull { info ->
-            val plants = (listOf(info.plant) + info.plantAliases).map(::norm)
-            val names = (listOf(info.name) + info.aliases).map(::norm)
-            (plant == "plant" || plant in plants) &&
-                names.any { label.contains(it) || it.contains(label) }
-        }
-    }
+    /** Finds the library entry by exact label ID matching. Returns null for healthy or not_a_leaf. */
+    fun find(labelId: String): DiseaseInfo? = byId(labelId)
 
     companion object {
         const val FILE = "disease_library.json"
 
         fun load(context: Context): DiseaseLibrary {
-            val text = context.assets.open(FILE).bufferedReader().use { it.readText() }
-            val array = JSONObject(text).getJSONArray("diseases")
-            return DiseaseLibrary(List(array.length()) { parse(array.getJSONObject(it)) })
+            val text = try {
+                context.assets.open(FILE).bufferedReader().use { it.readText() }
+            } catch (e: Exception) {
+                throw IllegalStateException("Failed to read $FILE from assets", e)
+            }
+            val array = try {
+                JSONObject(text).getJSONArray("diseases")
+            } catch (e: Exception) {
+                throw IllegalStateException("Failed to parse $FILE JSON array", e)
+            }
+            val list = List(array.length()) { parse(array.getJSONObject(it)) }
+            check(list.isNotEmpty()) { "$FILE contains no disease entries" }
+            return DiseaseLibrary(list)
         }
 
         fun empty() = DiseaseLibrary(emptyList())
@@ -61,7 +60,5 @@ class DiseaseLibrary(val items: List<DiseaseInfo>) {
 
         private fun strings(a: JSONArray?): List<String> =
             if (a == null) emptyList() else List(a.length()) { a.getString(it) }
-
-        private fun norm(s: String) = s.lowercase().filter { it.isLetterOrDigit() }
     }
 }
