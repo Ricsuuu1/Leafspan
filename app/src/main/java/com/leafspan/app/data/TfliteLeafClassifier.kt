@@ -72,8 +72,9 @@ class TfliteLeafClassifier(
         val percent = (scores[best] * 100f).toInt().coerceIn(0, 100)
         val rawLabelId = labels[best]
 
+        val candidates = extractTopCandidates(scores, labels, library, topK = 3)
         val entry = library?.find(rawLabelId)
-        return createResultFromLabel(rawLabelId, percent, entry)
+        return createResultFromLabel(rawLabelId, percent, entry, topCandidates = candidates)
     }
 
     companion object {

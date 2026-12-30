@@ -182,6 +182,53 @@ fun ResultScreen(photo: Bitmap?, result: ScanResult?, info: DiseaseInfo? = null,
                 }
             }
 
+            if (result.kind == ResultKind.LowConfidence && result.topCandidates.isNotEmpty()) {
+                FadeSlideIn(3, Modifier.fillMaxWidth()) {
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(MaterialTheme.colorScheme.surface)
+                            .padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            "Possible matches (not confirmed)",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 15.sp,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        result.topCandidates.forEach { candidate ->
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    "${candidate.plant}: ${candidate.label}",
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                                Text(
+                                    "${candidate.confidencePercent}%",
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = InkSoft,
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            "These may all be wrong. Ask an agriculturist before treating your plant.",
+                            fontSize = 12.sp,
+                            color = InkSoft,
+                            lineHeight = 15.sp,
+                        )
+                    }
+                }
+            }
+
             if (result.kind != ResultKind.NotALeaf && result.kind != ResultKind.LowConfidence) {
                 FadeSlideIn(4, Modifier.fillMaxWidth()) { DetailRow("Plant", result.plant) }
                 FadeSlideIn(5, Modifier.fillMaxWidth()) { DetailRow("Condition", result.label) }

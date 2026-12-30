@@ -3,6 +3,15 @@ package com.leafspan.app.data
 /** What the result screen should show for a scan. */
 enum class ResultKind { EarlyWarning, Possible, Healthy, LowConfidence, NotALeaf }
 
+/** Candidate prediction match for unconfirmed results. */
+data class CandidateMatch(
+    val labelId: String,
+    val plant: String,
+    val label: String,
+    val confidencePercent: Int,
+    val isHealthy: Boolean = false,
+)
+
 data class ScanResult(
     val labelId: String,
     val plant: String,
@@ -10,6 +19,7 @@ data class ScanResult(
     val confidencePercent: Int,
     val severity: String,
     val isHealthy: Boolean = false,
+    val topCandidates: List<CandidateMatch> = emptyList(),
 ) {
     /** Result classification logic:
      *  - not_a_leaf is NotALeaf regardless of confidence
@@ -28,11 +38,41 @@ data class ScanResult(
         }
 }
 
+/** Pure function to rank and extract top K candidate predictions excluding not_a_leaf. */
+fun extractTopCandidates(
+    scores: FloatArray,
+    labels: List<String>,
+    library: DiseaseLibrary? = null,
+    topK: Int = 3,
+): List<CandidateMatch> {
+    if (scores.isEmpty() || labels.isEmpty() || scores.size != labels.size) return emptyList()
+
+    val sortedIndices = scores.indices
+        .filter { labels.getOrNull(it) != "not_a_leaf" }
+        .sortedByDescending { scores[it] }
+        .take(topK)
+
+    return sortedIndices.map { index ->
+        val labelId = labels[index]
+        val percent = (scores[index] * 100f).toInt().coerceIn(0, 100)
+        val entry = library?.find(labelId)
+        val res = createResultFromLabel(labelId, percent, entry)
+        CandidateMatch(
+            labelId = labelId,
+            plant = res.plant,
+            label = res.label,
+            confidencePercent = percent,
+            isHealthy = res.isHealthy,
+        )
+    }
+}
+
 /** Helper function to create fixed ScanResult objects for healthy labels and non-leaf labels. */
 fun createResultFromLabel(
     labelId: String,
     percent: Int,
     libraryEntry: DiseaseInfo? = null,
+    topCandidates: List<CandidateMatch> = emptyList(),
 ): ScanResult {
     if (labelId == "not_a_leaf") {
         return ScanResult(
@@ -42,6 +82,7 @@ fun createResultFromLabel(
             confidencePercent = percent,
             severity = "None",
             isHealthy = false,
+            topCandidates = topCandidates,
         )
     }
 
@@ -53,6 +94,7 @@ fun createResultFromLabel(
             confidencePercent = percent,
             severity = libraryEntry.severity,
             isHealthy = false,
+            topCandidates = topCandidates,
         )
     }
 
@@ -76,5 +118,6 @@ fun createResultFromLabel(
         confidencePercent = percent,
         severity = if (isHealthy) "None" else "Moderate",
         isHealthy = isHealthy,
+        topCandidates = topCandidates,
     )
 }

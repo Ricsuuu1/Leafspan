@@ -1,0 +1,541 @@
+{
+  "diseases": [
+    {
+      "id": "ampalaya_downey_mildew",
+      "plant": "Ampalaya",
+      "plantAliases": ["Bitter Gourd", "Bitter Melon"],
+      "name": "Downy Mildew",
+      "aliases": ["Downy Mildew"],
+      "severity": "High",
+      "summary": "Fungal infection causing yellowish patches on upper leaf surfaces and greyish mold underneath.",
+      "symptoms": [
+        "Angular yellow lesions on upper leaf surface bounded by veins",
+        "Purplish-grey downy mold growth on underside of leaves",
+        "Browning and drying of infected leaf tissues"
+      ],
+      "advice": [
+        "[DRAFT - For Agriculturist Review] Remove and destroy infected leaves from the field.",
+        "[DRAFT - For Agriculturist Review] Improve air circulation by proper vine trellising and weed management.",
+        "[DRAFT - For Agriculturist Review] Avoid overhead irrigation to minimize leaf wetness.",
+        "[DRAFT - For Agriculturist Review] Consult a local agriculturist for recommended protective sprays."
+      ]
+    },
+    {
+      "id": "ampalaya_fusarium_wilt",
+      "plant": "Ampalaya",
+      "plantAliases": ["Bitter Gourd", "Bitter Melon"],
+      "name": "Fusarium Wilt",
+      "aliases": ["Fusarium Wilt"],
+      "severity": "High",
+      "summary": "Soil-borne fungal disease leading to vascular blockages, leaf yellowing, and sudden plant wilting.",
+      "symptoms": [
+        "Yellowing and wilting of lower leaves progressing upward",
+        "Brown discoloration of internal stem vascular tissues",
+        "Stunted growth and eventual collapse of the plant"
+      ],
+      "advice": [
+        "[DRAFT - For Agriculturist Review] Uproot and dispose of infected plants away from cultivation areas.",
+        "[DRAFT - For Agriculturist Review] Practice crop rotation with non-cucurbit crops for several seasons.",
+        "[DRAFT - For Agriculturist Review] Use resistant or tolerant crop varieties for replanting.",
+        "[DRAFT - For Agriculturist Review] Consult a local agriculturist for soil management practices."
+      ]
+    },
+    {
+      "id": "ampalaya_mosaic_virus",
+      "plant": "Ampalaya",
+      "plantAliases": ["Bitter Gourd", "Bitter Melon"],
+      "name": "Mosaic Virus",
+      "aliases": ["Mosaic Virus"],
+      "severity": "High",
+      "summary": "Viral infection transmitted by insects causing mottling, leaf distortion, and stunted growth.",
+      "symptoms": [
+        "Mottled light and dark green patterns on leaves",
+        "Crinkled, puckered, or distorted leaf blades",
+        "Stunted plant growth and malformed fruits"
+      ],
+      "advice": [
+        "[DRAFT - For Agriculturist Review] Remove and destroy infected plants early to prevent vector spread.",
+        "[DRAFT - For Agriculturist Review] Monitor and control aphid and whitefly populations.",
+        "[DRAFT - For Agriculturist Review] Keep farm perimeters clear of weeds that host viruses.",
+        "[DRAFT - For Agriculturist Review] Consult a local agriculturist for insect vector management."
+      ]
+    },
+    {
+      "id": "guava_red_rust",
+      "plant": "Guava",
+      "plantAliases": [],
+      "name": "Red Rust",
+      "aliases": ["Algal Leaf Spot", "Algal Spot"],
+      "severity": "Low",
+      "summary": "Algal leaf spot caused by Cephaleuros virescens forming rusty velvet-like patches on leaves.",
+      "symptoms": [
+        "Rusty orange to reddish-brown velvety spots on leaf surfaces",
+        "Spots expanding into circular patches",
+        "Mild chlorosis surrounding heavy leaf spots"
+      ],
+      "advice": [
+        "[DRAFT - For Agriculturist Review] Prune crowded canopy branches to enhance sunlight penetration and airflow.",
+        "[DRAFT - For Agriculturist Review] Maintain plant vigor with balanced fertilization and adequate watering.",
+        "[DRAFT - For Agriculturist Review] Clear fallen infected leaves.",
+        "[DRAFT - For Agriculturist Review] Consult a local agriculturist if copper-based treatments are required."
+      ]
+    },
+    {
+      "id": "guava_yellow_spot",
+      "plant": "Guava",
+      "plantAliases": [],
+      "name": "Yellow Spot",
+      "aliases": ["Yellow Leaf Spot"],
+      "severity": "Moderate",
+      "summary": "Fungal leaf spot causing yellowing lesions that weaken photosynthetic activity.",
+      "symptoms": [
+        "Distinct yellow spots appearing on upper leaf surfaces",
+        "Brown or necrotic centers developing in older spots",
+        "Premature leaf drop in severe cases"
+      ],
+      "advice": [
+        "[DRAFT - For Agriculturist Review] Collect and remove and safely dispose of fallen diseased leaves.",
+        "[DRAFT - For Agriculturist Review] Avoid splashing water on foliage during irrigation.",
+        "[DRAFT - For Agriculturist Review] Consult a local agriculturist for suitable leaf spot control measures."
+      ]
+    },
+    {
+      "id": "kamatis_early_blight",
+      "plant": "Tomato (Kamatis)",
+      "plantAliases": ["Tomato", "Kamatis"],
+      "name": "Early Blight",
+      "aliases": ["Alternaria Solani"],
+      "severity": "Moderate",
+      "summary": "Fungal disease causing target-board concentric spots on older lower tomato leaves.",
+      "symptoms": [
+        "Dark brown spots with concentric ring patterns (target spots)",
+        "Yellow halo surrounding leaf lesions",
+        "Lower leaves yellowing and dropping prematurely"
+      ],
+      "advice": [
+        "[DRAFT - For Agriculturist Review] Remove affected lower leaves near the soil surface.",
+        "[DRAFT - For Agriculturist Review] Mulch soil base to prevent fungal spores splashing from soil onto leaves.",
+        "[DRAFT - For Agriculturist Review] Water at the base of plants rather than overhead.",
+        "[DRAFT - For Agriculturist Review] Consult a local agriculturist for approved fungicidal controls."
+      ]
+    },
+    {
+      "id": "kamatis_late_blight",
+      "plant": "Tomato (Kamatis)",
+      "plantAliases": ["Tomato", "Kamatis"],
+      "name": "Late Blight",
+      "aliases": ["Phytophthora Infestans"],
+      "severity": "High",
+      "summary": "Aggressive water-mold infection capable of rapidly destroying foliage and stems in cool, wet weather.",
+      "symptoms": [
+        "Large, dark, water-soaked lesions on leaves and stems",
+        "White mildew-like fungal growth on underside of leaves during wet weather",
+        "Rapid wilting and browning of entire canopy"
+      ],
+      "advice": [
+        "[DRAFT - For Agriculturist Review] Immediately destroy heavily infected plants.",
+        "[DRAFT - For Agriculturist Review] Ensure adequate plant spacing for fast leaf drying.",
+        "[DRAFT - For Agriculturist Review] Consult a local agriculturist immediately for emergency blight management."
+      ]
+    },
+    {
+      "id": "kamatis_mold",
+      "plant": "Tomato (Kamatis)",
+      "plantAliases": ["Tomato", "Kamatis"],
+      "name": "Leaf Mold",
+      "aliases": ["Passalora Fulva", "Fulvia Fulva"],
+      "severity": "Moderate",
+      "summary": "Fungal disease thriving in high humidity, producing pale yellow spots on top and velvety mold beneath.",
+      "symptoms": [
+        "Pale green to yellow spots on upper leaf surface",
+        "Olive-green to brown velvety mold on leaf underside",
+        "Leaves turning brown, curling, and dropping"
+      ],
+      "advice": [
+        "[DRAFT - For Agriculturist Review] Increase ventilation around plants by pruning excess foliage.",
+        "[DRAFT - For Agriculturist Review] Reduce humidity levels around crop rows.",
+        "[DRAFT - For Agriculturist Review] Consult a local agriculturist for approved fungicidal options."
+      ]
+    },
+    {
+      "id": "kamatis_septoria_spot",
+      "plant": "Tomato (Kamatis)",
+      "plantAliases": ["Tomato", "Kamatis"],
+      "name": "Septoria Leaf Spot",
+      "aliases": ["Septoria Lycopersici"],
+      "severity": "Moderate",
+      "summary": "Fungal disease marked by numerous small circular spots with dark borders and grey centers.",
+      "symptoms": [
+        "Small, circular spots with dark brown margins and greyish centers",
+        "Tiny black specks (pycnidia) inside lesion centers",
+        "Progressive leaf yellowing from lower branches upward"
+      ],
+      "advice": [
+        "[DRAFT - For Agriculturist Review] Remove infected lower leaves promptly.",
+        "[DRAFT - For Agriculturist Review] Practice strict 3-year crop rotation.",
+        "[DRAFT - For Agriculturist Review] Consult a local agriculturist for recommended leaf spot controls."
+      ]
+    },
+    {
+      "id": "kamatis_yellow_curl_virus",
+      "plant": "Tomato (Kamatis)",
+      "plantAliases": ["Tomato", "Kamatis"],
+      "name": "Yellow Leaf Curl Virus",
+      "aliases": ["TYLCV"],
+      "severity": "High",
+      "summary": "Whitefly-vectored virus causing severe leaf curling, stunting, and yield failure.",
+      "symptoms": [
+        "Upward cupping and yellowing of leaf margins",
+        "Small, leathery distorted leaves",
+        "Stunted terminal plant growth and flower drop"
+      ],
+      "advice": [
+        "[DRAFT - For Agriculturist Review] Remove infected plants to limit virus spread.",
+        "[DRAFT - For Agriculturist Review] Use fine mesh insect nets and yellow sticky traps for whitefly control.",
+        "[DRAFT - For Agriculturist Review] Consult a local agriculturist for integrated vector management."
+      ]
+    },
+    {
+      "id": "malunggay_bacterial_spot",
+      "plant": "Moringa (Malunggay)",
+      "plantAliases": ["Moringa"],
+      "name": "Bacterial Spot",
+      "aliases": ["Bacterial Leaf Spot"],
+      "severity": "Moderate",
+      "summary": "Bacterial disease causing dark water-soaked spots on Moringa leaflets.",
+      "symptoms": [
+        "Small dark brown or black water-soaked lesions on leaflets",
+        "Yellow borders surrounding leaf lesions",
+        "Leaflet defoliation under severe infection"
+      ],
+      "advice": [
+        "[DRAFT - For Agriculturist Review] Prune infected branches and dispose of affected leaves.",
+        "[DRAFT - For Agriculturist Review] Avoid working among plants while foliage is wet.",
+        "[DRAFT - For Agriculturist Review] Consult a local agriculturist for suitable bactericide guidelines."
+      ]
+    },
+    {
+      "id": "malunggay_cercospora_spot",
+      "plant": "Moringa (Malunggay)",
+      "plantAliases": ["Moringa"],
+      "name": "Cercospora Leaf Spot",
+      "aliases": ["Cercospora Spot"],
+      "severity": "Moderate",
+      "summary": "Fungal disease causing circular brown leaf spots on Moringa trees.",
+      "symptoms": [
+        "Circular brown spots with light-coloured centers on leaflets",
+        "Yellow halo surrounding mature spots",
+        "Premature dropping of affected leaflets"
+      ],
+      "advice": [
+        "[DRAFT - For Agriculturist Review] Clear dropped leaves around tree bases.",
+        "[DRAFT - For Agriculturist Review] Ensure proper canopy spacing for sunlight exposure.",
+        "[DRAFT - For Agriculturist Review] Consult a local agriculturist for management advice."
+      ]
+    },
+    {
+      "id": "malunggay_yellow",
+      "plant": "Moringa (Malunggay)",
+      "plantAliases": ["Moringa"],
+      "name": "Leaf Yellowing",
+      "aliases": ["Moringa Yellowing"],
+      "severity": "Low",
+      "summary": "General chlorosis of Moringa foliage caused by nutrient imbalance or root stress.",
+      "symptoms": [
+        "Widespread yellowing of leaflets across branches",
+        "Pale green to yellow canopy appearance",
+        "Lack of distinct necrotized spot margins"
+      ],
+      "advice": [
+        "[DRAFT - For Agriculturist Review] Check soil drainage and irrigation levels.",
+        "[DRAFT - For Agriculturist Review] Apply organic compost or balanced fertilizer.",
+        "[DRAFT - For Agriculturist Review] Consult a local agriculturist for soil nutrient testing."
+      ]
+    },
+    {
+      "id": "okra_curl",
+      "plant": "Okra",
+      "plantAliases": [],
+      "name": "Leaf Curl",
+      "aliases": ["Okra Leaf Curl Virus"],
+      "severity": "High",
+      "summary": "Viral disease transmitted by whiteflies leading to leaf curling and stunted growth.",
+      "symptoms": [
+        "Upward or downward rolling and curling of leaves",
+        "Thickened, leathery leaf texture",
+        "Reduced plant height and minimal pod production"
+      ],
+      "advice": [
+        "[DRAFT - For Agriculturist Review] Pull and destroy infected plants promptly.",
+        "[DRAFT - For Agriculturist Review] Deploy sticky traps and screen nursery beds.",
+        "[DRAFT - For Agriculturist Review] Consult a local agriculturist for whitefly control measures."
+      ]
+    },
+    {
+      "id": "okra_insects_eaten",
+      "plant": "Okra",
+      "plantAliases": [],
+      "name": "Insect Pest Damage",
+      "aliases": ["Pest Damage", "Chewed Leaves"],
+      "severity": "Moderate",
+      "summary": "Physical damage caused by leaf-chewing insect pests such as caterpillars or beetles.",
+      "symptoms": [
+        "Irregular holes, shot-holes, or chewed margins on leaves",
+        "Visible caterpillars, beetles, or pest frass on foliage",
+        "Skeletonized leaf blades"
+      ],
+      "advice": [
+        "[DRAFT - For Agriculturist Review] Handpick caterpillars and large insects from plants.",
+        "[DRAFT - For Agriculturist Review] Use protective netting or organic repellents.",
+        "[DRAFT - For Agriculturist Review] Consult a local agriculturist for recommended pest management options."
+      ]
+    },
+    {
+      "id": "okra_spot",
+      "plant": "Okra",
+      "plantAliases": [],
+      "name": "Leaf Spot",
+      "aliases": ["Cercospora Okra Spot"],
+      "severity": "Moderate",
+      "summary": "Fungal leaf spot causing dark necrotic spots on Okra leaves.",
+      "symptoms": [
+        "Dark brown or black necrotic spots on leaves",
+        "Yellow chlorotic rings surrounding spots",
+        "Drying and shedding of lower leaves"
+      ],
+      "advice": [
+        "[DRAFT - For Agriculturist Review] Remove lower infected foliage.",
+        "[DRAFT - For Agriculturist Review] Avoid splash watering on leaves.",
+        "[DRAFT - For Agriculturist Review] Consult a local agriculturist for approved fungicidal controls."
+      ]
+    },
+    {
+      "id": "okra_yellow_vein_mosaic_virus",
+      "plant": "Okra",
+      "plantAliases": [],
+      "name": "Yellow Vein Mosaic Virus",
+      "aliases": ["OYVMV"],
+      "severity": "High",
+      "summary": "Major viral disease of Okra characterized by bright yellow vein networks.",
+      "symptoms": [
+        "Clear yellowing of leaf veins forming a network pattern",
+        "Entire leaf turning yellow in severe stages",
+        "Small, pale yellow, tough pods"
+      ],
+      "advice": [
+        "[DRAFT - For Agriculturist Review] Remove and destroy infected plants immediately.",
+        "[DRAFT - For Agriculturist Review] Control whiteflies using sticky traps and insect screens.",
+        "[DRAFT - For Agriculturist Review] Plant yellow-vein mosaic resistant okra cultivars."
+      ]
+    },
+    {
+      "id": "sili_anthracnose",
+      "plant": "Chili (Sili)",
+      "plantAliases": ["Chili", "Pepper", "Sili"],
+      "name": "Anthracnose",
+      "aliases": ["Colletotrichum Fruit Spot"],
+      "severity": "Moderate",
+      "summary": "Fungal infection causing sunken dark lesions on chili pods and tan foliage spots.",
+      "symptoms": [
+        "Circular sunken dark lesions on pepper fruits",
+        "Tan brown spots on leaves with dark borders",
+        "Concentrated pinkish spore masses under moist weather"
+      ],
+      "advice": [
+        "[DRAFT - For Agriculturist Review] Remove and discard infected fruits and plant residues.",
+        "[DRAFT - For Agriculturist Review] Use pathogen-free certified seeds.",
+        "[DRAFT - For Agriculturist Review] Consult a local agriculturist for approved fungicide options."
+      ]
+    },
+    {
+      "id": "sili_cercospora",
+      "plant": "Chili (Sili)",
+      "plantAliases": ["Chili", "Pepper", "Sili"],
+      "name": "Cercospora Leaf Spot",
+      "aliases": ["Frogeye Leaf Spot"],
+      "severity": "Moderate",
+      "summary": "Fungal leaf spot forming characteristic frogeye-like circular lesions.",
+      "symptoms": [
+        "Circular spots with light grey centers and dark red-brown borders",
+        "Yellow halo surrounding leaf spots",
+        "Premature leaf drop leading to exposed fruit"
+      ],
+      "advice": [
+        "[DRAFT - For Agriculturist Review] Prune lower infected leaves.",
+        "[DRAFT - For Agriculturist Review] Maintain field sanitation and weed clearance.",
+        "[DRAFT - For Agriculturist Review] Consult a local agriculturist for treatment advice."
+      ]
+    },
+    {
+      "id": "sili_leaf_curl",
+      "plant": "Chili (Sili)",
+      "plantAliases": ["Chili", "Pepper", "Sili"],
+      "name": "Leaf Curl Virus",
+      "aliases": ["Chili Leaf Curl"],
+      "severity": "High",
+      "summary": "Whitefly-transmitted virus causing severe leaf curling and plant dwarfing.",
+      "symptoms": [
+        "Upward curling, puckering, and reduction of leaf size",
+        "Shortened internodes leading to bushy plant habit",
+        "Deformed, small chili fruits"
+      ],
+      "advice": [
+        "[DRAFT - For Agriculturist Review] Uproot and remove and safely dispose of virus-infected plants.",
+        "[DRAFT - For Agriculturist Review] Install yellow sticky traps for whitefly suppression.",
+        "[DRAFT - For Agriculturist Review] Consult a local agriculturist for vector control."
+      ]
+    },
+    {
+      "id": "sitaw_bacterial_wilt",
+      "plant": "Yardlong Bean (Sitaw)",
+      "plantAliases": ["Sitaw", "Yardlong Bean", "String Bean"],
+      "name": "Bacterial Wilt",
+      "aliases": ["Ralstonia Wilt"],
+      "severity": "High",
+      "summary": "Soil bacterial disease obstructing vascular system leading to rapid plant wilt.",
+      "symptoms": [
+        "Sudden wilting of leaves while remaining green",
+        "Browning of stem vascular bundles",
+        "Bacterial slime oozing from cut stem bases in water"
+      ],
+      "advice": [
+        "[DRAFT - For Agriculturist Review] Remove wilted plants with surrounding root soil.",
+        "[DRAFT - For Agriculturist Review] Avoid planting solanaceous or legume crops in infected soil.",
+        "[DRAFT - For Agriculturist Review] Consult a local agriculturist for soil sanitation guidelines."
+      ]
+    },
+    {
+      "id": "sitaw_blight",
+      "plant": "Yardlong Bean (Sitaw)",
+      "plantAliases": ["Sitaw", "Yardlong Bean", "String Bean"],
+      "name": "Leaf Blight",
+      "aliases": ["Sitaw Blight"],
+      "severity": "High",
+      "summary": "Fungal or bacterial blight causing rapid foliage necrosis on Yardlong Bean.",
+      "symptoms": [
+        "Large irregular water-soaked brown patches on leaves",
+        "Rapid drying and scorching appearance of leaves",
+        "Stem lesion extensions"
+      ],
+      "advice": [
+        "[DRAFT - For Agriculturist Review] Clear infected foliage from crop rows.",
+        "[DRAFT - For Agriculturist Review] Improve drainage and row spacing.",
+        "[DRAFT - For Agriculturist Review] Consult a local agriculturist for crop spray options."
+      ]
+    },
+    {
+      "id": "sitaw_mosaic_virus",
+      "plant": "Yardlong Bean (Sitaw)",
+      "plantAliases": ["Sitaw", "Yardlong Bean", "String Bean"],
+      "name": "Mosaic Virus",
+      "aliases": ["Bean Mosaic Virus"],
+      "severity": "High",
+      "summary": "Aphid-borne viral infection resulting in leaf discoloration and pod deformity.",
+      "symptoms": [
+        "Light green and dark green mosaic patterns on foliage",
+        "Blistered or twisted leaf blades",
+        "Stunted pods with reduced seed count"
+      ],
+      "advice": [
+        "[DRAFT - For Agriculturist Review] Rogue out viral infected bean plants early.",
+        "[DRAFT - For Agriculturist Review] Control aphid populations.",
+        "[DRAFT - For Agriculturist Review] Consult a local agriculturist for virus management."
+      ]
+    },
+    {
+      "id": "sitaw_rust",
+      "plant": "Yardlong Bean (Sitaw)",
+      "plantAliases": ["Sitaw", "Yardlong Bean", "String Bean"],
+      "name": "Rust",
+      "aliases": ["Uromyces Rust"],
+      "severity": "Moderate",
+      "summary": "Fungal rust producing reddish-brown spore pustules on leaf undersides.",
+      "symptoms": [
+        "Small reddish-brown rust pustules on lower leaf surfaces",
+        "Yellow spots corresponding on upper leaf surface",
+        "Leaf yellowing and early defoliation"
+      ],
+      "advice": [
+        "[DRAFT - For Agriculturist Review] Remove heavily rusted lower leaves.",
+        "[DRAFT - For Agriculturist Review] Rotate crops with non-host plants after harvest.",
+        "[DRAFT - For Agriculturist Review] Consult a local agriculturist for rust control sprays."
+      ]
+    },
+    {
+      "id": "sitaw_septoria_spot",
+      "plant": "Yardlong Bean (Sitaw)",
+      "plantAliases": ["Sitaw", "Yardlong Bean", "String Bean"],
+      "name": "Septoria Spot",
+      "aliases": ["Septoria Leaf Spot"],
+      "severity": "Moderate",
+      "summary": "Fungal leaf spot producing small dark lesions on bean leaves.",
+      "symptoms": [
+        "Small angular or circular brown spots",
+        "Grey centers with tiny black dots inside lesions",
+        "Defoliation of infected leaves"
+      ],
+      "advice": [
+        "[DRAFT - For Agriculturist Review] Remove infected leaves and clear harvest debris.",
+        "[DRAFT - For Agriculturist Review] Avoid handling plants when wet.",
+        "[DRAFT - For Agriculturist Review] Consult a local agriculturist for fungicidal advice."
+      ]
+    },
+    {
+      "id": "talong_insect_pest",
+      "plant": "Eggplant (Talong)",
+      "plantAliases": ["Eggplant", "Talong", "Brinjal"],
+      "name": "Insect Pest Damage",
+      "aliases": ["Pest Damage", "Flea Beetle / LBB Damage"],
+      "severity": "Moderate",
+      "summary": "Damage caused by insect pests such as leaf-chewing beetles, leafminers, or shoot borers.",
+      "symptoms": [
+        "Shot-holes or skeletonized feeding patches on leaves",
+        "Wilted terminal shoots due to borer larvae",
+        "Visible beetles or caterpillars on plants"
+      ],
+      "advice": [
+        "[DRAFT - For Agriculturist Review] Handpick and remove pests and damaged shoots.",
+        "[DRAFT - For Agriculturist Review] Install netting or yellow sticky traps.",
+        "[DRAFT - For Agriculturist Review] Consult a local agriculturist for IPM pest management options."
+      ]
+    },
+    {
+      "id": "talong_spot",
+      "plant": "Eggplant (Talong)",
+      "plantAliases": ["Eggplant", "Talong", "Brinjal"],
+      "name": "Leaf Spot",
+      "aliases": ["Alternaria / Cercospora Spot"],
+      "severity": "Moderate",
+      "summary": "Fungal leaf spot causing dark brown lesions on eggplant leaves.",
+      "symptoms": [
+        "Circular dark brown spots on foliage",
+        "Concentric ring patterns in mature spots",
+        "Yellow halo surrounding leaf lesions"
+      ],
+      "advice": [
+        "[DRAFT - For Agriculturist Review] Prune infected lower leaves.",
+        "[DRAFT - For Agriculturist Review] Avoid foliage wetting during irrigation.",
+        "[DRAFT - For Agriculturist Review] Consult a local agriculturist for recommended leaf spot controls."
+      ]
+    },
+    {
+      "id": "talong_wilt",
+      "plant": "Eggplant (Talong)",
+      "plantAliases": ["Eggplant", "Talong", "Brinjal"],
+      "name": "Bacterial / Fusarium Wilt",
+      "aliases": ["Bacterial Wilt", "Fusarium Wilt"],
+      "severity": "High",
+      "summary": "Vascular wilt disease causing rapid drooping and collapse of eggplant stalks.",
+      "symptoms": [
+        "Daytime wilting of leaves followed by recovery at night initially, progressing to permanent wilt",
+        "Brown discoloration of stem vascular tissues",
+        "Stunted growth and plant death"
+      ],
+      "advice": [
+        "[DRAFT - For Agriculturist Review] Remove and destroy wilted plants and root mass.",
+        "[DRAFT - For Agriculturist Review] Rotate crops with non-solanaceous crops.",
+        "[DRAFT - For Agriculturist Review] Consult a local agriculturist for soil management guidelines."
+      ]
+    }
+  ]
+}
