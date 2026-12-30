@@ -46,6 +46,8 @@ import androidx.compose.ui.unit.sp
 import com.leafspan.app.ui.components.FadeSlideIn
 import com.leafspan.app.ui.components.drawSquareFrame
 import com.leafspan.app.ui.components.pressScale
+import com.leafspan.app.data.PlantChoice
+import com.leafspan.app.ui.components.PlantPicker
 import com.leafspan.app.ui.theme.InkSoft
 import com.leafspan.app.ui.theme.LeafGreen
 
@@ -67,7 +69,7 @@ fun CropScreen(photo: Bitmap, onCancel: () -> Unit, onCropped: (Bitmap) -> Unit)
     var zoom by remember { mutableFloatStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
 
-    // The square, and the scale at which the photo exactly covers it
+    // The square and the scale at which the photo exactly covers it
     val side = minOf(area.width, area.height) * FRAME_FRACTION
     val baseScale = if (side > 0f) side / minOf(iw, ih) else 1f
     val scale = baseScale * zoom
@@ -151,6 +153,8 @@ fun CropScreen(photo: Bitmap, onCancel: () -> Unit, onCropped: (Bitmap) -> Unit)
             }
         }
 
+        PlantPicker()
+
         FadeSlideIn(2, Modifier.fillMaxWidth()) {
             Row(
                 Modifier
@@ -172,6 +176,7 @@ fun CropScreen(photo: Bitmap, onCancel: () -> Unit, onCropped: (Bitmap) -> Unit)
                 }
                 Button(
                     onClick = { onCropped(cropToSquare()) },
+                    enabled = PlantChoice.selected != null,
                     interactionSource = useSource,
                     modifier = Modifier
                         .weight(1f)

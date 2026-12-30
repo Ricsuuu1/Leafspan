@@ -65,6 +65,9 @@ class TfliteLeafClassifier(
         interpreter.run(buffer, output)
 
         val scores = output[0]
+        scores.indices.sortedByDescending { scores[it] }.take(3).forEach {
+            android.util.Log.d("LeafGuess", "${labels[it]} ${(scores[it] * 100).toInt()}%")
+        }
         val best = scores.indices.maxByOrNull { scores[it] } ?: 0
         val percent = (scores[best] * 100f).toInt().coerceIn(0, 100)
         val rawLabelId = labels[best]

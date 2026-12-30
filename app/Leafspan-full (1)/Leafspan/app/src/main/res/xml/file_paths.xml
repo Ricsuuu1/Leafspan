@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<paths>
-    <!-- Where photos from the phone's camera app are saved before Leafspan reads them -->
-    <cache-path name="images" path="images/" />
-</paths>

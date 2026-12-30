@@ -26,7 +26,21 @@ object LeafCheck {
     }
 }
 
-/** Directly forwards classification to inner classifier, bypassing LeafCheck. */
+/** Runs the model, then rejects an answer for a different plant than the one the user picked. */
 class GuardedLeafClassifier(private val inner: LeafClassifier) : LeafClassifier {
-    override fun classify(input: Bitmap): ScanResult = inner.classify(input)
+    override fun classify(input: Bitmap): ScanResult {
+        val result = inner.classify(input)
+        val chosen = PlantChoice.selected ?: return result
+        if (result.labelId == "not_a_leaf" || result.labelId.substringBefore('_') == chosen) return result
+
+        // Confidence 0 makes the result screen show "Not sure, retake the photo"
+        return ScanResult(
+            labelId = "wrong_plant",
+            plant = "Unknown plant",
+            label = "Not sure",
+            confidencePercent = 0,
+            severity = "None",
+            isHealthy = false,
+        )
+    }
 }
