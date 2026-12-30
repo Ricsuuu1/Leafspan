@@ -41,6 +41,8 @@ class GuardedLeafClassifier(private val inner: LeafClassifier) : LeafClassifier 
             confidencePercent = 0,
             severity = "None",
             isHealthy = false,
+            // Still list what the model saw, so a blocked answer can be understood
+            topCandidates = result.topCandidates,
         )
     }
 }

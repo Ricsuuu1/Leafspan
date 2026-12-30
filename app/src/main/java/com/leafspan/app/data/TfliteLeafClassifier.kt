@@ -53,33 +53,59 @@ class TfliteLeafClassifier(
         val pixels = IntArray(size * size)
         Bitmap.createScaledBitmap(input, size, size, true).getPixels(pixels, 0, size, 0, 0, size, size)
 
+        // Average the photo and its mirror image, which steadies borderline answers
+        val normal = run(pixels, mirror = false)
+        val mirrored = run(pixels, mirror = true)
+        var scores = FloatArray(EXPECTED_LABEL_COUNT) { (normal[it] + mirrored[it]) / 2f }
+        var names = labels
+
+        // If the user picked a plant and the model mostly agrees, compare only that plant's classes
+        val chosen = PlantChoice.selected
+        val overallBest = scores.indices.maxByOrNull { scores[it] } ?: 0
+        if (chosen != null && labels[overallBest] != "not_a_leaf") {
+            val own = labels.indices.filter { labels[it].substringBefore('_') == chosen }
+            var total = 0f
+            for (i in own) total += scores[i]
+            if (total >= MIN_PLANT_SHARE) {
+                val all = scores
+                scores = FloatArray(own.size) { all[own[it]] / total }
+                names = own.map { labels[it] }
+            }
+        }
+
+        val best = scores.indices.maxByOrNull { scores[it] } ?: 0
+        val percent = (scores[best] * 100f).toInt().coerceIn(0, 100)
+        val rawLabelId = names[best]
+
+        val candidates = extractTopCandidates(scores, names, library, topK = 3)
+        val entry = library?.find(rawLabelId)
+        return createResultFromLabel(rawLabelId, percent, entry, topCandidates = candidates)
+    }
+
+    /** Runs the model once. [mirror] flips the picture left to right. */
+    private fun run(pixels: IntArray, mirror: Boolean): FloatArray {
+        val size = MODEL_INPUT_SIZE
         val buffer = ByteBuffer.allocateDirect(size * size * 3 * 4).order(ByteOrder.nativeOrder())
-        for (p in pixels) {
-            buffer.putFloat(((p shr 16) and 0xFF).toFloat()) // R (0-255)
-            buffer.putFloat(((p shr 8) and 0xFF).toFloat())  // G (0-255)
-            buffer.putFloat((p and 0xFF).toFloat())          // B (0-255)
+        for (y in 0 until size) {
+            for (x in 0 until size) {
+                val p = pixels[y * size + if (mirror) size - 1 - x else x]
+                buffer.putFloat(((p shr 16) and 0xFF).toFloat()) // R (0-255)
+                buffer.putFloat(((p shr 8) and 0xFF).toFloat())  // G (0-255)
+                buffer.putFloat((p and 0xFF).toFloat())          // B (0-255)
+            }
         }
         buffer.rewind()
 
         val output = Array(1) { FloatArray(EXPECTED_LABEL_COUNT) }
         interpreter.run(buffer, output)
-
-        val scores = output[0]
-        scores.indices.sortedByDescending { scores[it] }.take(3).forEach {
-            android.util.Log.d("LeafGuess", "${labels[it]} ${(scores[it] * 100).toInt()}%")
-        }
-        val best = scores.indices.maxByOrNull { scores[it] } ?: 0
-        val percent = (scores[best] * 100f).toInt().coerceIn(0, 100)
-        val rawLabelId = labels[best]
-
-        val candidates = extractTopCandidates(scores, labels, library, topK = 3)
-        val entry = library?.find(rawLabelId)
-        return createResultFromLabel(rawLabelId, percent, entry, topCandidates = candidates)
+        return output[0]
     }
 
     companion object {
         const val MODEL_FILE = "plant.tflite"
         const val LABELS_FILE = "labels.txt"
         const val EXPECTED_LABEL_COUNT = 37
+        /** How much of the model's score must be on the picked plant before narrowing to it. */
+        const val MIN_PLANT_SHARE = 0.6f
     }
 }
