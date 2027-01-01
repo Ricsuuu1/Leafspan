@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -22,6 +23,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -39,9 +41,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.leafspan.app.data.ConsentPrefs
+import com.leafspan.app.data.DataSource
 import com.leafspan.app.data.DiseaseLibrary
 import com.leafspan.app.data.GuardedLeafClassifier
 import com.leafspan.app.data.LeafClassifier
+import com.leafspan.app.data.OnlinePlantClassifier
+import com.leafspan.app.data.PlantChoice
 import com.leafspan.app.data.ResultKind
 import com.leafspan.app.data.ScanRepository
 import com.leafspan.app.data.ScanResult
@@ -106,12 +112,60 @@ fun LeafspanApp() {
     var lastPhoto by remember { mutableStateOf<Bitmap?>(null) }
     var lastResult by remember { mutableStateOf<ScanResult?>(null) }
 
+    val offlineClassifier = classifier ?: TfliteLeafClassifier(appContext, library)
+    val onlineClassifier = remember {
+        OnlinePlantClassifier(appContext, offlineClassifier, library)
+    }
+
+    var showConsentDialog by remember { mutableStateOf(false) }
+    var pendingCroppedBitmap by remember { mutableStateOf<Bitmap?>(null) }
+
+    val performClassification: (Bitmap, Boolean) -> Unit = { cropped, useOnline ->
+        scope.launch {
+            val result = if (useOnline) {
+                onlineClassifier.classify(cropped, PlantChoice.selected)
+            } else {
+                val raw = offlineClassifier.classify(prepareForModel(cropped))
+                library.find(raw.labelId)?.let { raw.copy(severity = it.severity) } ?: raw
+            }
+            lastResult = result
+            if (result.dataSource == DataSource.Online || (result.kind != ResultKind.NotALeaf && result.kind != ResultKind.LowConfidence)) {
+                repo.save(cropped, result)
+            }
+            nav.navigate("result") { popUpTo("crop") { inclusive = true } }
+        }
+    }
+
     val openScan: (ScanEntity) -> Unit = { scan ->
         scope.launch {
             lastPhoto = repo.loadPhoto(scan.photoPath)
             lastResult = scan.toResult()
             nav.navigate("result")
         }
+    }
+
+    if (showConsentDialog) {
+        AlertDialog(
+            onDismissRequest = {
+                showConsentDialog = false
+                pendingCroppedBitmap?.let { performClassification(it, false) }
+            },
+            title = { Text("Enable Online AI Identification?") },
+            text = { Text("Leafspan can send leaf photos to Google Gemini for advanced online identification. Photos are sent securely to Google. You can also use offline identification at any time.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    showConsentDialog = false
+                    ConsentPrefs.setConsented(appContext, true)
+                    pendingCroppedBitmap?.let { performClassification(it, true) }
+                }) { Text("Use Online AI") }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showConsentDialog = false
+                    pendingCroppedBitmap?.let { performClassification(it, false) }
+                }) { Text("Offline Only") }
+            }
+        )
     }
 
     Scaffold(
@@ -183,14 +237,11 @@ fun LeafspanApp() {
                         onCancel = { nav.popBackStack() },
                         onCropped = { cropped ->
                             lastPhoto = cropped
-                            val raw = classifier?.classify(prepareForModel(cropped))
-                            if (raw != null) {
-                                val result = library.find(raw.labelId)?.let { raw.copy(severity = it.severity) } ?: raw
-                                lastResult = result
-                                if (result.kind != ResultKind.NotALeaf && result.kind != ResultKind.LowConfidence) {
-                                    scope.launch { repo.save(cropped, result) }
-                                }
-                                nav.navigate("result") { popUpTo("crop") { inclusive = true } }
+                            if (ConsentPrefs.hasConsented(appContext)) {
+                                performClassification(cropped, true)
+                            } else {
+                                pendingCroppedBitmap = cropped
+                                showConsentDialog = true
                             }
                         },
                     )

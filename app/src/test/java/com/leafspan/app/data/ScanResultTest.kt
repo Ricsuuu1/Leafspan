@@ -124,4 +124,50 @@ class ScanResultTest {
             assertTrue("Missing library entry for problem label: $problemId", libraryIds.contains(problemId))
         }
     }
+
+    @Test
+    fun testSelectPredictionNoSelection() {
+        val scores = floatArrayOf(0.1f, 0.8f, 0.1f)
+        val labels = listOf("not_a_leaf", "guava_healthy", "guava_black_rot")
+        val selection = selectPrediction(scores, labels, null)
+        assertEquals("guava_healthy", selection.labelId)
+        assertEquals(80, selection.percent)
+    }
+
+    @Test
+    fun testSelectPredictionWithSelectionRestrictsTopCandidates() {
+        val scores = floatArrayOf(0.1f, 0.2f, 0.6f, 0.1f)
+        val labels = listOf("not_a_leaf", "guava_healthy", "guava_black_rot", "sili_healthy")
+        val selection = selectPrediction(scores, labels, "guava")
+        assertEquals("guava_black_rot", selection.labelId)
+        assertEquals(60, selection.percent)
+        // Candidates should not contain sili_healthy or not_a_leaf
+        for (candidate in selection.topCandidates) {
+            assertTrue(candidate.labelId.startsWith("guava_"))
+        }
+    }
+
+    @Test
+    fun testSelectPredictionNotALeafWinning() {
+        val scores = floatArrayOf(0.7f, 0.2f, 0.1f)
+        val labels = listOf("not_a_leaf", "guava_healthy", "guava_black_rot")
+        val selection = selectPrediction(scores, labels, "guava")
+        assertEquals("not_a_leaf", selection.labelId)
+        assertEquals(70, selection.percent)
+    }
+
+    @Test
+    fun testSelectPredictionLowScoresSelectedPlant() {
+        val scores = floatArrayOf(0.1f, 0.05f, 0.05f, 0.8f) // not_a_leaf (0.1), guava_healthy (0.05), guava_black_rot (0.05), sili_healthy (0.8)
+        val labels = listOf("not_a_leaf", "guava_healthy", "guava_black_rot", "sili_healthy")
+        val selection = selectPrediction(scores, labels, "guava", null)
+        assertTrue("Expected guava label, got ${selection.labelId}", selection.labelId.startsWith("guava_"))
+        assertEquals(5, selection.percent)
+        val result = createResultFromLabel(selection.labelId, selection.percent, null, selection.topCandidates)
+        assertEquals(ResultKind.LowConfidence, result.kind)
+        // Top 3 should stay limited to guava
+        for (candidate in selection.topCandidates) {
+            assertTrue(candidate.labelId.startsWith("guava_"))
+        }
+    }
 }

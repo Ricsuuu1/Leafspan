@@ -32,10 +32,15 @@ class ScanRepository(context: Context) {
                 timestamp = System.currentTimeMillis(),
                 plant = result.plant,
                 label = result.label,
-                confidencePercent = result.confidencePercent,
+                confidencePercent = if (result.confidencePercent >= 0) result.confidencePercent else 0,
                 severity = result.severity,
                 isHealthy = result.isHealthy,
                 photoPath = file.absolutePath,
+                dataSource = result.dataSource.name,
+                dataSourceLabel = result.dataSourceLabel,
+                isUnsure = result.isUnsure,
+                onlineDescription = result.onlineDescription,
+                fallbackReason = result.fallbackReason,
             ),
         )
     }

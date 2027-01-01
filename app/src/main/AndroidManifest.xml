@@ -4,6 +4,7 @@
     <!-- Declared so Leafspan can ask permission before opening the phone's camera.
          The app always requests it first; the camera never opens without it. -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <uses-feature
         android:name="android.hardware.camera"
@@ -16,6 +17,7 @@
     </queries>
 
     <application
+        android:name=".LeafspanApplication"
         android:allowBackup="true"
         android:icon="@drawable/leafspan_logo_on_mint"
         android:roundIcon="@drawable/leafspan_logo_on_mint"

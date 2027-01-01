@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -48,6 +49,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.leafspan.app.data.DataSource
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -70,7 +72,18 @@ private data class Banner(
     val body: String,
 )
 
-private fun bannerFor(result: ScanResult): Banner = when (result.kind) {
+private fun bannerFor(result: ScanResult): Banner {
+    if (result.dataSource == DataSource.Online) {
+        val title = if (result.isUnsure) "Online AI: Unsure" else "Online AI: ${result.label}"
+        val body = if (!result.onlineDescription.isNullOrBlank()) {
+            result.onlineDescription
+        } else {
+            "Plant: ${result.plant}. Condition: ${result.label}."
+        }
+        val color = if (result.isUnsure) InkSoft else if (result.isHealthy) LeafGreen else WarningAmber
+        return Banner(color, Icons.Filled.ErrorOutline, title, body)
+    }
+    return when (result.kind) {
     ResultKind.NotALeaf -> Banner(
         InkSoft, Icons.Filled.ErrorOutline,
         "No leaf detected",
@@ -103,7 +116,7 @@ private fun bannerFor(result: ScanResult): Banner = when (result.kind) {
             bodyText,
         )
     }
-}
+}}
 
 @Composable
 fun ResultScreen(photo: Bitmap?, result: ScanResult?, info: DiseaseInfo? = null, onBack: () -> Unit) {
@@ -140,6 +153,26 @@ fun ResultScreen(photo: Bitmap?, result: ScanResult?, info: DiseaseInfo? = null,
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                Box(
+                    Modifier
+                        .background(
+                            color = if (result.dataSource == DataSource.Online) WarningAmber.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant,
+                            shape = RoundedCornerShape(8.dp)
+                        )
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                ) {
+                    Text(
+                        text = result.dataSourceLabel,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (result.dataSource == DataSource.Online) WarningAmber else InkSoft,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+            }
             if (photo != null) {
                 FadeSlideIn(0, Modifier.fillMaxWidth()) {
                     Image(

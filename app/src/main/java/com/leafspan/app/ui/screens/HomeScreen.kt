@@ -137,7 +137,7 @@ fun HomeScreen(
         AlertDialog(
             onDismissRequest = { showRationale = false },
             title = { Text("Allow camera access") },
-            text = { Text("Leafspan uses your camera to take a photo of the leaf so it can check for early symptoms. Photos stay on your phone.") },
+            text = { Text("Leafspan uses your camera to take a photo of the leaf so it can check for early symptoms. Photos are checked offline or sent securely to Google when Online AI is enabled.") },
             confirmButton = {
                 TextButton(onClick = {
                     showRationale = false

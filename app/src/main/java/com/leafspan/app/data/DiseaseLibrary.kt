@@ -25,6 +25,9 @@ class DiseaseLibrary(val items: List<DiseaseInfo>) {
     /** Finds the library entry by exact label ID matching. Returns null for healthy or not_a_leaf. */
     fun find(labelId: String): DiseaseInfo? = byId(labelId)
 
+    fun findByDiseaseName(name: String): DiseaseInfo? =
+        items.firstOrNull { it.name.equals(name, ignoreCase = true) }
+
     companion object {
         const val FILE = "disease_library.json"
 

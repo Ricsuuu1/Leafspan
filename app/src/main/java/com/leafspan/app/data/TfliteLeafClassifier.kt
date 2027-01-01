@@ -56,30 +56,11 @@ class TfliteLeafClassifier(
         // Average the photo and its mirror image, which steadies borderline answers
         val normal = run(pixels, mirror = false)
         val mirrored = run(pixels, mirror = true)
-        var scores = FloatArray(EXPECTED_LABEL_COUNT) { (normal[it] + mirrored[it]) / 2f }
-        var names = labels
+        val scores = FloatArray(EXPECTED_LABEL_COUNT) { (normal[it] + mirrored[it]) / 2f }
 
-        // If the user picked a plant and the model mostly agrees, compare only that plant's classes
-        val chosen = PlantChoice.selected
-        val overallBest = scores.indices.maxByOrNull { scores[it] } ?: 0
-        if (chosen != null && labels[overallBest] != "not_a_leaf") {
-            val own = labels.indices.filter { labels[it].substringBefore('_') == chosen }
-            var total = 0f
-            for (i in own) total += scores[i]
-            if (total >= MIN_PLANT_SHARE) {
-                val all = scores
-                scores = FloatArray(own.size) { all[own[it]] / total }
-                names = own.map { labels[it] }
-            }
-        }
-
-        val best = scores.indices.maxByOrNull { scores[it] } ?: 0
-        val percent = (scores[best] * 100f).toInt().coerceIn(0, 100)
-        val rawLabelId = names[best]
-
-        val candidates = extractTopCandidates(scores, names, library, topK = 3)
-        val entry = library?.find(rawLabelId)
-        return createResultFromLabel(rawLabelId, percent, entry, topCandidates = candidates)
+        val selection = selectPrediction(scores, labels, PlantChoice.selected, library)
+        val entry = library?.find(selection.labelId)
+        return createResultFromLabel(selection.labelId, selection.percent, entry, topCandidates = selection.topCandidates)
     }
 
     /** Runs the model once. [mirror] flips the picture left to right. */
@@ -105,7 +86,5 @@ class TfliteLeafClassifier(
         const val MODEL_FILE = "plant.tflite"
         const val LABELS_FILE = "labels.txt"
         const val EXPECTED_LABEL_COUNT = 37
-        /** How much of the model's score must be on the picked plant before narrowing to it. */
-        const val MIN_PLANT_SHARE = 0.6f
     }
 }
