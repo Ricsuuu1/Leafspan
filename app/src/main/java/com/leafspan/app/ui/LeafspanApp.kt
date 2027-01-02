@@ -41,7 +41,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.leafspan.app.data.ConsentPrefs
 import com.leafspan.app.data.DataSource
 import com.leafspan.app.data.DiseaseLibrary
 import com.leafspan.app.data.GuardedLeafClassifier
@@ -49,6 +48,7 @@ import com.leafspan.app.data.LeafClassifier
 import com.leafspan.app.data.OnlinePlantClassifier
 import com.leafspan.app.data.PlantChoice
 import com.leafspan.app.data.ResultKind
+import com.leafspan.app.data.ScanMode
 import com.leafspan.app.data.ScanRepository
 import com.leafspan.app.data.ScanResult
 import com.leafspan.app.data.TfliteLeafClassifier
@@ -151,17 +151,18 @@ fun LeafspanApp() {
                 pendingCroppedBitmap?.let { performClassification(it, false) }
             },
             title = { Text("Enable Online AI Identification?") },
-            text = { Text("Leafspan can send leaf photos to Google Gemini for advanced online identification. Photos are sent securely to Google. You can also use offline identification at any time.") },
+            text = { Text("Leafspan can send leaf photos to Google Gemini for advanced online identification. Online photos are sent to Google and may be reviewed or used to improve its services. Online mode is for ages 18 and up. You can change this any time in Settings.") },
             confirmButton = {
                 TextButton(onClick = {
                     showConsentDialog = false
-                    ConsentPrefs.setConsented(appContext, true)
+                    ScanMode.set(appContext, true)
                     pendingCroppedBitmap?.let { performClassification(it, true) }
                 }) { Text("Use Online AI") }
             },
             dismissButton = {
                 TextButton(onClick = {
                     showConsentDialog = false
+                    ScanMode.set(appContext, false)
                     pendingCroppedBitmap?.let { performClassification(it, false) }
                 }) { Text("Offline Only") }
             }
@@ -237,8 +238,9 @@ fun LeafspanApp() {
                         onCancel = { nav.popBackStack() },
                         onCropped = { cropped ->
                             lastPhoto = cropped
-                            if (ConsentPrefs.hasConsented(appContext)) {
-                                performClassification(cropped, true)
+                            val online = ScanMode.get(appContext)
+                            if (online != null) {
+                                performClassification(cropped, online)
                             } else {
                                 pendingCroppedBitmap = cropped
                                 showConsentDialog = true

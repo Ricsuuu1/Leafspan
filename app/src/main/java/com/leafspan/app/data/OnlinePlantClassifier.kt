@@ -8,6 +8,7 @@ import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.GenerativeBackend
 import com.google.firebase.ai.type.content
 import com.google.firebase.ai.type.generationConfig
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -55,11 +56,13 @@ class OnlinePlantClassifier(
 
             val text = response.text ?: throw IllegalStateException("Empty response from Gemini")
             parseGeminiResponse(text, library)
+        } catch (e: CancellationException) {
+            throw e // the scan was cancelled, so don't fall back
         } catch (e: Exception) {
             val errorMessage = e.localizedMessage ?: e.message ?: "Unknown error"
             Log.e("Leafspan", "Online classification failed, falling back to offline: $errorMessage", e)
 
-            val offlineResult = offlineClassifier.classify(input)
+            val offlineResult = offlineClassifier.classify(prepareForModel(input))
             offlineResult.copy(
                 dataSource = DataSource.Offline,
                 dataSourceLabel = "Offline result, less reliable",
@@ -76,7 +79,8 @@ class OnlinePlantClassifier(
         var isUnsure = false
         var treatment = "Monitor plant health and provide proper care."
 
-        text.lineSequence().forEach { line ->
+        text.lineSequence().forEach { raw ->
+            val line = raw.replace("*", "").trim() // Gemini sometimes adds bold marks
             when {
                 line.startsWith("Plant:", ignoreCase = true) -> plant = line.substringAfter(':').trim()
                 line.startsWith("Condition:", ignoreCase = true) -> condition = line.substringAfter(':').trim()
@@ -102,7 +106,11 @@ class OnlinePlantClassifier(
         }
 
         val labelId = condition.lowercase().replace(' ', '_')
-        val entry = library?.findByDiseaseName(condition) ?: library?.find(labelId)
+        // Match the plant as well, because several plants share disease names such as "Leaf Spot"
+        val entry = library?.items?.firstOrNull { info ->
+            (listOf(info.plant) + info.plantAliases).any { it.equals(plant, ignoreCase = true) } &&
+                    (listOf(info.name) + info.aliases).any { it.equals(condition, ignoreCase = true) }
+        }
 
         return ScanResult(
             labelId = entry?.id ?: labelId,

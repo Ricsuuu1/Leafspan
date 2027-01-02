@@ -21,8 +21,8 @@ data class ScanEntity(
     @ColumnInfo(defaultValue = "'Offline'") val dataSource: String = "Offline",
     @ColumnInfo(defaultValue = "'Offline result, less reliable'") val dataSourceLabel: String = "Offline result, less reliable",
     @ColumnInfo(defaultValue = "0") val isUnsure: Boolean = false,
-    @ColumnInfo(defaultValue = "NULL") val onlineDescription: String? = null,
-    @ColumnInfo(defaultValue = "NULL") val fallbackReason: String? = null,
+    val onlineDescription: String? = null,
+    val fallbackReason: String? = null,
 ) {
     fun toResult() = ScanResult(
         labelId = if (labelId.isNotEmpty()) labelId else if (isHealthy) "healthy" else "disease",
